@@ -1,5 +1,5 @@
 {
-  "originHash" : "94ee65d949d16d45473ad88768d02c179b9989c4da7d9c1eeefbe75d132a382d",
+  "originHash" : "f24c57b8746daac54fd6150954d11b2b2fa4c9fae30fdadd4e40e03bcae0df4a",
   "pins" : [
     {
       "identity" : "buf.bufbuild_protovalidate_apple_swift",
@@ -22,7 +22,7 @@
       "kind" : "registry",
       "location" : "",
       "state" : {
-        "version" : "1.39.0-20261211223134-5cd4ed1fd65f.1"
+        "version" : "1.39.0-20261212070635-ca67c6d8166b.1"
       }
     },
     {
@@ -173,8 +173,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-nio-extras.git",
       "state" : {
-        "revision" : "4534b6f4cbe78fb0948613f9c141c7f2542e5664",
-        "version" : "1.35.4"
+        "revision" : "ecd5c62e799b2a9e1d23c23b20c74f826cc7dcd8",
+        "version" : "1.35.5"
       }
     },
     {
@@ -238,6 +238,15 @@
       "state" : {
         "revision" : "97add3185a407c9c2a8b5a09578c49bda2706dba",
         "version" : "1.9.1"
+      }
+    },
+    {
+      "identity" : "tributaries-swift-kit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/nklein/tributaries-swift-kit.git",
+      "state" : {
+        "branch" : "develop",
+        "revision" : "caaa02e23549385a214732da8ceb3da2dc0b3b81"
       }
     }
   ],

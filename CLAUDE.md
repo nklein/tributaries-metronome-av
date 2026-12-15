@@ -10,27 +10,16 @@ The first part of this file covers this project. The second part,
 must follow. When the two disagree, the `.proto` files win; point out the conflict.
 
 Use SwiftPM, not an Xcode project: `swift build`, `swift test`, and
-`swift run metronome-av --registry localhost:5700`. The generated protocol code is the
-BSR's grpc-swift 2 SDK, `buf.nklein_tributaries-proto_grpc_swift-protobuf`, from the
-Swift registry that `.swiftpm/configuration/registries.json` names. Connect-Swift is
-client-only, so it can't serve FactoryService or InstanceService; grpc-swift 2 does
-both, over HTTP/2 with `grpc-swift-nio-transport`. To move to a newer protocol, change
-the `exact:` version in `Package.swift` to the BSR's latest, then run
-`swift package resolve`.
+`swift run metronome-av --registry localhost:5700`. The protocol plumbing is
+`TributariesKit`, from <https://github.com/nklein/tributaries-swift-kit> (its `develop`
+branch). It brings the generated protocol code from the Buf Schema Registry's Swift
+registry, which `.swiftpm/configuration/registries.json` names. To pick up kit changes,
+run `swift package update tributaries-swift-kit`.
 
 ## Layout
 
 ```
 Sources/
-  TributariesKit/     everything gRPC and protobuf
-    Types.swift       plain types: KeyKind, Bounds, PortSpec, EntryKey, Snapshot, RunState
-    Spec.swift        FactorySpec, and the Sink protocol components implement
-    JSON.swift        JSONValue, for configurations and schemas
-    Config.swift      JSON Schema checking, with defaults filled in
-    Convert.swift     protobuf <-> plain types, with protovalidate's rules by hand
-    Instance.swift    one instance: run state, configuration, upstream subscriptions
-    ComponentHost.swift  serves Factory/InstanceService for a list of specs
-    Registrar.swift   RegisterFactory with retry; UnregisterFactory on stop
   MetronomeCore/      no UI and no gRPC, so it's all testable
     PhaseBoard.swift  latest (θ, dθ/dt) per ID; extrapolation; when each click falls
     ClickSynth.swift  sample-accurate click synthesis
@@ -49,23 +38,16 @@ Tests/                one directory per target
 
 ### Components never see gRPC or protobuf
 
-Only `TributariesKit` imports `GRPCCore`, `GRPCNIOTransportHTTP2`, or the generated
-`Nklein_TributariesProto_*` modules. A component implements `Sink` and gets
-`Snapshot`s of plain values. `MetronomeCore` imports neither the kit nor any UI
-framework.
-
-### Only sinks, so far
-
-`TributariesKit` has no StreamService: it serves sinks only, with no output port. A
-Swift source, adapter, or model would need StreamService, and per-subscriber "latest"
-slots, as the Python plumbing has.
+Nothing here imports `GRPCCore`, `GRPCNIOTransportHTTP2`, or the generated
+`Nklein_TributariesProto_*` modules: that's all in `TributariesKit`. The metronome
+implements the kit's `Sink` and gets `Snapshot`s of plain values. `MetronomeCore`
+imports neither the kit nor any UI framework.
 
 ### Threads
 
-- gRPC calls arrive on NIO's threads. `Instance` keeps its state behind a `Mutex`, and
-  every control call returns promptly.
-- Each upstream has its own task, which hands every frame to `Sink.receive`. The
-  metronome's sink only stores it in the `PhaseBoard`, so it never blocks the stream.
+- The kit calls the sink from NIO's threads and its own tasks, one per upstream, which
+  hands every frame to `Sink.receive`. The metronome's sink only stores it in the
+  `PhaseBoard`, so it never blocks the stream.
 - The display (each frame) and the audio (each buffer) read the `PhaseBoard` under
   its lock, and extrapolate from there. The lock is held only to copy or update a few
   numbers per ID; the audio thread takes it once per buffer.
@@ -82,8 +64,6 @@ the sender's clock doesn't matter. The display extrapolates to `TimelineView`'s
 
 ### Things learned the hard way
 
-- **`Host` and `Port` clash with Foundation's `Host` and `Port`.** Hence
-  `ComponentHost` and `PortSpec`.
 - **A `Canvas` in a `TimelineView(.animation)` redraws only if it reads the
   timeline's `date`.** Otherwise SwiftUI draws it once and never again.
 - **A window from a process started in the background opens behind other windows.**
