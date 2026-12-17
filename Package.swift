@@ -5,6 +5,7 @@ let package = Package(
     name: "tributaries-metronome-av",
     platforms: [.macOS(.v15)],
     products: [
+        .library(name: "MetronomeComponent", targets: ["MetronomeComponent"]),
         .executable(name: "metronome-av", targets: ["MetronomeAV"]),
     ],
     dependencies: [
@@ -23,17 +24,26 @@ let package = Package(
                 .product(name: "Logging", package: "swift-log"),
             ]
         ),
-        // The app: windows, audio output, and the command line.
+        // The component: its spec, its view, and its audio output.
+        .target(
+            name: "MetronomeComponent",
+            dependencies: [
+                "MetronomeCore",
+                .product(name: "TributariesKit", package: "tributaries-swift-kit"),
+                .product(name: "Logging", package: "swift-log"),
+            ]
+        ),
+        // The standalone app: the command line, and a window per instance.
         .executableTarget(
             name: "MetronomeAV",
             dependencies: [
+                "MetronomeComponent",
                 .product(name: "TributariesKit", package: "tributaries-swift-kit"),
-                "MetronomeCore",
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
                 .product(name: "Logging", package: "swift-log"),
             ]
         ),
         .testTarget(name: "MetronomeCoreTests", dependencies: ["MetronomeCore"]),
-        .testTarget(name: "MetronomeAVTests", dependencies: ["MetronomeAV", "MetronomeCore"]),
+        .testTarget(name: "MetronomeComponentTests", dependencies: ["MetronomeComponent", "MetronomeCore"]),
     ]
 )

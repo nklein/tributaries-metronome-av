@@ -46,7 +46,7 @@ func settings(from config: [String: JSONValue]) -> Settings {
     return s
 }
 
-let metronomeSpec = FactorySpec(
+public let metronomeSpec = FactorySpec(
     name: "metronome",
     description: "Shows a metronome for each ID, in its own window, and clicks each time an arm "
         + "passes upright. Takes (θ, dθ/dt) per ID, such as kuramoto's output; the arm is at "

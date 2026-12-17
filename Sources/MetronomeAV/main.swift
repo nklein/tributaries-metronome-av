@@ -2,6 +2,7 @@ import AppKit
 import ArgumentParser
 import Foundation
 import Logging
+import MetronomeComponent
 import TributariesKit
 
 struct Options: ParsableArguments {
