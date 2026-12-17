@@ -1,5 +1,7 @@
+import CoreGraphics
 import MetronomeCore
 import TributariesKit
+import TributariesUI
 
 /// The configuration schema. `settings(from:)` reads it into `Settings`.
 let schema: JSONValue = [
@@ -46,33 +48,39 @@ func settings(from config: [String: JSONValue]) -> Settings {
     return s
 }
 
-let metronomeSpec = FactorySpec(
-    name: "metronome",
-    description: "Shows a metronome for each ID, in its own window, and clicks each time an arm "
-        + "passes upright. Takes (θ, dθ/dt) per ID, such as kuramoto's output; the arm is at "
-        + "amplitude·sin θ, so it clicks whenever θ crosses a multiple of π.",
-    input: PortSpec(.single, 2),
-    configSchema: schema,
-    make: { id in await MetronomeSink.make(id: id) }
-)
+/// The metronome factory. Each instance shows its view as a `.content` surface
+/// on `surfaces`: a window of its own in the standalone app, a tab in the shared one.
+public func makeMetronomeSpec(surfaces: any SurfaceHost) -> FactorySpec {
+    FactorySpec(
+        name: "metronome",
+        description: "Shows a metronome for each ID, in its own window, and clicks each time an arm "
+            + "passes upright. Takes (θ, dθ/dt) per ID, such as kuramoto's output; the arm is at "
+            + "amplitude·sin θ, so it clicks whenever θ crosses a multiple of π.",
+        input: PortSpec(.single, 2),
+        configSchema: schema,
+        make: { id in await MetronomeSink.make(id: id, surfaces: surfaces) }
+    )
+}
 
-/// One instance: a window and an audio output, both drawing on one PhaseBoard.
+/// One instance: a view and an audio output, both drawing on one PhaseBoard.
 final class MetronomeSink: Sink {
     let id: String
     let board = PhaseBoard()
     private let audio: AudioOutput
-    @MainActor private var window: MetronomeWindow?
+    private let surfaces: any SurfaceHost
 
     @MainActor
-    static func make(id: String) -> MetronomeSink {
-        let sink = MetronomeSink(id: id)
-        sink.window = MetronomeWindow(id: id, board: sink.board)
+    static func make(id: String, surfaces: any SurfaceHost) -> MetronomeSink {
+        let sink = MetronomeSink(id: id, surfaces: surfaces)
+        surfaces.show(Surface(id: id, preferredSize: CGSize(width: 800, height: 450)) {
+            MetronomeView(id: id, board: sink.board)
+        })
         return sink
     }
 
-    @MainActor
-    private init(id: String) {
+    private init(id: String, surfaces: any SurfaceHost) {
         self.id = id
+        self.surfaces = surfaces
         self.audio = AudioOutput(board: board)
     }
 
@@ -99,9 +107,6 @@ final class MetronomeSink: Sink {
 
     func exit() async {
         audio.stop()
-        await MainActor.run {
-            window?.close()
-            window = nil
-        }
+        await MainActor.run { [surfaces, id] in surfaces.remove(id: id) }
     }
 }

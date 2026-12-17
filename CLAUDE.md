@@ -1,7 +1,9 @@
 # tributaries-metronome-av
 
-A Tributaries sink in Swift: one window of metronomes per instance, clicking in time.
-See `README.md` for running it.
+A Tributaries sink in Swift: a view of metronomes per instance, clicking in time. The
+`MetronomeComponent` library is what the shared app (tributaries-app) uses; the
+`metronome-av` executable shows each instance in a window of its own. See `README.md`
+for running it.
 
 The first part of this file covers this project. The second part,
 "Building a Tributaries component", is copied unchanged from
@@ -25,11 +27,12 @@ Sources/
     ClickSynth.swift  sample-accurate click synthesis
     ClickRenderer.swift  one audio buffer: asks the board for clicks, then synthesizes
     HostClock.swift   mach_absolute_time seconds, the clock Core Audio uses
-    Settings.swift    look and sound settings; stable pitch and hue per ID
-  MetronomeAV/        the executable
-    Component.swift   the metronome FactorySpec, its schema, and MetronomeSink
+    Settings.swift    look and sound settings; stable pitch per ID
+  MetronomeComponent/ the library, for macOS and iOS
+    Component.swift   makeMetronomeSpec(surfaces:), its schema, and MetronomeSink
     AudioOutput.swift AVAudioEngine with a source node calling ClickRenderer
-    MetronomeView.swift  the SwiftUI drawing, and the window
+    MetronomeView.swift  the SwiftUI drawing
+  MetronomeAV/        the executable, macOS only
     main.swift        command line, logging, and the app without a bundle
 Tests/                one directory per target
 ```
@@ -42,6 +45,18 @@ Nothing here imports `GRPCCore`, `GRPCNIOTransportHTTP2`, or the generated
 `Nklein_TributariesProto_*` modules: that's all in `TributariesKit`. The metronome
 implements the kit's `Sink` and gets `Snapshot`s of plain values. `MetronomeCore`
 imports neither the kit nor any UI framework.
+
+### Surfaces, not windows
+
+The sink shows its view with `surfaces.show(...)` as a `.content` surface and removes
+it on exit; it never makes a window. The executable passes `TributariesUI`'s
+`WindowSurfaceHost`; the shared app shows a tab. Colors come from
+`TributariesUI.IDColor`. `MetronomeComponent` uses no AppKit or UIKit, so it builds for
+iOS: check with
+`xcodebuild -scheme MetronomeComponent -destination 'generic/platform=iOS' build`.
+
+The audio belongs to the sink, not the view, so a hidden tab keeps clicking. On iOS it
+plays through a `.playback` audio session.
 
 ### Threads
 

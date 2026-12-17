@@ -3,7 +3,7 @@ import MetronomeCore
 import SwiftUI
 import Testing
 
-@testable import MetronomeAV
+@testable import MetronomeComponent
 
 @MainActor
 struct MetronomeViewTests {

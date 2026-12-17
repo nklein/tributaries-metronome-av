@@ -3,7 +3,7 @@ import MetronomeCore
 import Synchronization
 import Testing
 
-@testable import MetronomeAV
+@testable import MetronomeComponent
 
 struct AudioOutputTests {
     /// Runs the real render callback on the real output device, with the mixer

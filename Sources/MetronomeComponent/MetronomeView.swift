@@ -1,6 +1,6 @@
-import AppKit
 import MetronomeCore
 import SwiftUI
+import TributariesUI
 
 /// Every arm on a PhaseBoard, redrawn each display frame. Starts blank: an arm
 /// fades in when its ID appears and out when it goes.
@@ -44,7 +44,7 @@ struct MetronomeView: View {
             let pivot = CGPoint(x: origin.x + cell.width / 2, y: origin.y + cell.height * 0.85)
             let angle = amplitude * sin(p.theta)
             let bob = CGPoint(x: pivot.x + length * sin(angle), y: pivot.y - length * cos(angle))
-            let color = Color(hue: p.hue, saturation: idSaturation, brightness: idBrightness)
+            let color = IDColor.color(for: p.id)
             let flash = max(0, 1 - p.sinceClick / 0.12)  // brightest just after a click
 
             var arm = Path()
@@ -62,36 +62,5 @@ struct MetronomeView: View {
                 at: CGPoint(x: pivot.x, y: pivot.y + 6), anchor: .top
             )
         }
-    }
-}
-
-/// An instance's window. The control plane decides when it goes, so it has no
-/// close button.
-@MainActor
-final class MetronomeWindow {
-    private static var opened = 0
-    private let window: NSWindow
-
-    init(id: String, board: PhaseBoard) {
-        window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 800, height: 450),
-            styleMask: [.titled, .resizable, .miniaturizable],
-            backing: .buffered,
-            defer: false
-        )
-        window.title = id
-        window.isReleasedWhenClosed = false
-        window.contentView = NSHostingView(rootView: MetronomeView(id: id, board: board))
-        window.center()
-        let offset = CGFloat(Self.opened % 8) * 30
-        window.setFrameOrigin(NSPoint(x: window.frame.origin.x + offset, y: window.frame.origin.y - offset))
-        Self.opened += 1
-        // Show it even if the app isn't active, as when started from a script.
-        window.orderFrontRegardless()
-        NSApp.activate()
-    }
-
-    func close() {
-        window.close()
     }
 }

@@ -11,6 +11,10 @@ The window starts blank. An arm fades in when its ID appears and fades out when 
 goes. Between frames, each arm moves on at its last dθ/dt. The audio uses the same
 phases, so each click lands on the exact sample where its arm passes upright.
 
+It is also a library, `MetronomeComponent`, which
+[tributaries-app](https://github.com/nklein/tributaries-app) shows as a tab on macOS
+and iPadOS: `makeMetronomeSpec(surfaces:)` gives the factory.
+
 ## Running it
 
 You need macOS 15 or later and Xcode or its command-line tools. You don't need an Xcode
@@ -66,8 +70,9 @@ them.
 
 ```
 Sources/
-  MetronomeCore/    phases, click timing, and click synthesis: no UI, no gRPC
-  MetronomeAV/      the app: the component's spec, windows, audio output, and the command line
+  MetronomeCore/       phases, click timing, and click synthesis: no UI, no gRPC
+  MetronomeComponent/  the component: its spec, view, and audio output (macOS and iOS)
+  MetronomeAV/         the standalone app: the command line, and a window per instance
 Tests/              one directory per target
 ```
 

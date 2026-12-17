@@ -18,6 +18,16 @@ final class AudioOutput: Sendable {
     func start() {
         engine.withLock { current in
             guard current == nil else { return }
+            #if os(iOS)
+            // Playback, so clicks sound with the ringer switch on silent too.
+            do {
+                let session = AVAudioSession.sharedInstance()
+                try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+                try session.setActive(true)
+            } catch {
+                logger.error("Couldn't set up the audio session: \(error)")
+            }
+            #endif
             let engine = AVAudioEngine()
             let sampleRate = engine.outputNode.outputFormat(forBus: 0).sampleRate
             guard sampleRate > 0, let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1) else {

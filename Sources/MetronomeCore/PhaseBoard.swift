@@ -25,7 +25,6 @@ public final class PhaseBoard: Sendable {
         var appeared: Double
         var gone: Double?
         var pitch: Double
-        var hue: Double
         /// floor(θ/π) when last checked for clicks; nil until the audio first
         /// sees this oscillator, so that it doesn't click on arrival.
         var lastIndex: Int?
@@ -87,7 +86,7 @@ public final class PhaseBoard: Sendable {
             for (id, phase) in phases {
                 var o = byID[id] ?? Oscillator(
                     id: id, theta: phase.theta, rate: phase.rate, time: t, appeared: t,
-                    pitch: pitchRatio(for: id), hue: hue(for: id)
+                    pitch: pitchRatio(for: id)
                 )
                 if o.gone != nil { o.appeared = t; o.gone = nil; o.lastIndex = nil }
                 o.theta = phase.theta
@@ -109,7 +108,6 @@ public final class PhaseBoard: Sendable {
         public var sinceClick: Double
         /// 0 to 1: fading in when it appears and out when it goes.
         public var opacity: Double
-        public var hue: Double
     }
 
     /// Every arm at time t, in ID order.
@@ -121,7 +119,7 @@ public final class PhaseBoard: Sendable {
                 let sinceClick = o.rate > 0 ? past / o.rate : .infinity
                 let fadeIn = min(1, (t - o.appeared) / Self.fadeSeconds)
                 let fadeOut = o.gone.map { max(0, 1 - (t - $0) / Self.fadeSeconds) } ?? 1
-                return Pendulum(id: o.id, theta: theta, sinceClick: sinceClick, opacity: fadeIn * fadeOut, hue: o.hue)
+                return Pendulum(id: o.id, theta: theta, sinceClick: sinceClick, opacity: fadeIn * fadeOut)
             }.filter { $0.opacity > 0 }
         }
     }
