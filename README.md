@@ -66,11 +66,13 @@ them.
 
 ```
 Sources/
-  TributariesKit/   the protocol: serving, registering, subscribing. Reusable for other Swift sinks.
   MetronomeCore/    phases, click timing, and click synthesis: no UI, no gRPC
   MetronomeAV/      the app: the component's spec, windows, audio output, and the command line
 Tests/              one directory per target
 ```
 
-`swift test` runs the tests. They include the protocol over loopback gRPC, and one test
-that runs the audio callback on the real output device, with the output muted.
+The protocol plumbing comes from
+[tributaries-swift-kit](https://github.com/nklein/tributaries-swift-kit).
+
+`swift test` runs the tests. They include one test that runs the audio callback on the
+real output device, with the output muted.
