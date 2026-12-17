@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "tributaries-metronome-av",
-    platforms: [.macOS(.v15)],
+    platforms: [.macOS(.v15), .iOS(.v18)],
     products: [
         .library(name: "MetronomeComponent", targets: ["MetronomeComponent"]),
         .executable(name: "metronome-av", targets: ["MetronomeAV"]),
