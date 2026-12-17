@@ -46,6 +46,10 @@ let package = Package(
             ]
         ),
         .testTarget(name: "MetronomeCoreTests", dependencies: ["MetronomeCore"]),
-        .testTarget(name: "MetronomeComponentTests", dependencies: ["MetronomeComponent", "MetronomeCore"]),
+        .testTarget(name: "MetronomeComponentTests", dependencies: [
+            "MetronomeComponent", "MetronomeCore",
+            .product(name: "TributariesKit", package: "tributaries-swift-kit"),
+            .product(name: "TributariesUI", package: "tributaries-swift-kit"),
+        ]),
     ]
 )

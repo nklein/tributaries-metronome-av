@@ -1,5 +1,6 @@
 import MetronomeCore
 import SwiftUI
+import TributariesUI
 
 /// Every arm on a PhaseBoard, redrawn each display frame. Starts blank: an arm
 /// fades in when its ID appears and out when it goes.
@@ -43,7 +44,7 @@ struct MetronomeView: View {
             let pivot = CGPoint(x: origin.x + cell.width / 2, y: origin.y + cell.height * 0.85)
             let angle = amplitude * sin(p.theta)
             let bob = CGPoint(x: pivot.x + length * sin(angle), y: pivot.y - length * cos(angle))
-            let color = Color(hue: p.hue, saturation: idSaturation, brightness: idBrightness)
+            let color = IDColor.color(for: p.id)
             let flash = max(0, 1 - p.sinceClick / 0.12)  // brightest just after a click
 
             var arm = Path()
