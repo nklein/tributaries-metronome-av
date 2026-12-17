@@ -1,4 +1,3 @@
-import AppKit
 import MetronomeCore
 import SwiftUI
 
