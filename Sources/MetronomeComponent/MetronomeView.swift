@@ -64,34 +64,3 @@ struct MetronomeView: View {
         }
     }
 }
-
-/// An instance's window. The control plane decides when it goes, so it has no
-/// close button.
-@MainActor
-final class MetronomeWindow {
-    private static var opened = 0
-    private let window: NSWindow
-
-    init(id: String, board: PhaseBoard) {
-        window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 800, height: 450),
-            styleMask: [.titled, .resizable, .miniaturizable],
-            backing: .buffered,
-            defer: false
-        )
-        window.title = id
-        window.isReleasedWhenClosed = false
-        window.contentView = NSHostingView(rootView: MetronomeView(id: id, board: board))
-        window.center()
-        let offset = CGFloat(Self.opened % 8) * 30
-        window.setFrameOrigin(NSPoint(x: window.frame.origin.x + offset, y: window.frame.origin.y - offset))
-        Self.opened += 1
-        // Show it even if the app isn't active, as when started from a script.
-        window.orderFrontRegardless()
-        NSApp.activate()
-    }
-
-    func close() {
-        window.close()
-    }
-}

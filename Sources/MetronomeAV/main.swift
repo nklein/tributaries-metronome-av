@@ -4,6 +4,7 @@ import Foundation
 import Logging
 import MetronomeComponent
 import TributariesKit
+import TributariesUI
 
 struct Options: ParsableArguments {
     static let configuration = CommandConfiguration(
@@ -40,7 +41,7 @@ let logger = Logger(label: "metronome-av")
 let host: ComponentHost
 do {
     host = try ComponentHost(
-        specs: [metronomeSpec],
+        specs: [makeMetronomeSpec(surfaces: WindowSurfaceHost())],
         listen: options.listen,
         advertiseHost: options.advertiseHost,
         registry: options.registry,

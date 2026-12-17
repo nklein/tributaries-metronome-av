@@ -30,6 +30,7 @@ let package = Package(
             dependencies: [
                 "MetronomeCore",
                 .product(name: "TributariesKit", package: "tributaries-swift-kit"),
+                .product(name: "TributariesUI", package: "tributaries-swift-kit"),
                 .product(name: "Logging", package: "swift-log"),
             ]
         ),
@@ -39,6 +40,7 @@ let package = Package(
             dependencies: [
                 "MetronomeComponent",
                 .product(name: "TributariesKit", package: "tributaries-swift-kit"),
+                .product(name: "TributariesUI", package: "tributaries-swift-kit"),
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
                 .product(name: "Logging", package: "swift-log"),
             ]
